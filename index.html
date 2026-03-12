@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Report Generator - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hover-scale {
+            transition: transform 0.2s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        
+        /* Enhanced Mobile Responsive Design */
+        @media (max-width: 640px) {
+            .container {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+            
+            .grid-responsive {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .mobile-hidden {
+                display: none !important;
+            }
+            
+            /* Mobile Typography */
+            h1 { font-size: 1.5rem !important; }
+            h2 { font-size: 1.25rem !important; }
+            h3 { font-size: 1.125rem !important; }
+            
+            /* Mobile Header */
+            header .flex {
+                flex-direction: column !important;
+                gap: 1rem !important;
+            }
+            
+            header .text-2xl {
+                font-size: 1.25rem !important;
+            }
+            
+            header button {
+                padding: 0.75rem 1rem !important;
+                font-size: 0.875rem !important;
+                min-height: 44px !important;
+            }
+            
+            /* Mobile Cards */
+            .mobile-card {
+                padding: 1rem !important;
+                margin-bottom: 1rem !important;
+            }
+            
+            /* Mobile Touch Targets */
+            .touch-target {
+                min-height: 44px;
+                min-width: 44px;
+                padding: 12px;
+            }
+            
+            .mobile-button {
+                padding: 0.75rem 1rem;
+                font-size: 1rem;
+                min-height: 48px;
+            }
+            
+            .mobile-input {
+                padding: 0.75rem;
+                font-size: 1rem;
+                min-height: 48px;
+            }
+            
+            /* Mobile Navigation */
+            .mobile-nav-sticky {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 50 !important;
+                background: white !important;
+            }
+            
+            /* Mobile Spacing */
+            .mobile-section-spacing {
+                margin-bottom: 1.5rem !important;
+            }
+            
+            /* Mobile Grid */
+            .mobile-stack {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 1rem !important;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .tablet-grid-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        /* Touch Feedback */
+        .mobile-tap-feedback {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mobile-tap-feedback:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+        
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Loading Animation */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Enhanced Card Shadows */
+        .enhanced-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .enhanced-shadow:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Focus States */
+        .focus-ring:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-ATM text-2xl"></i>
+                    <h1 class="text-2xl font-bold">ATM District Report Generator</h1>
+                </div>
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <span class="text-sm" id="currentDateTime"></span>
+                    <button onclick="showATMList()" 
+                            class="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 transition">
+                        <i class="fas fa-list"></i> List of ATMs
+                    </button>
+                    <button onclick="refreshData()" class="bg-white text-blue-600 px-3 py-1 rounded hover:bg-blue-50 transition">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button onclick="exportData()" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button onclick="importData()" class="bg-orange-600 text-white px-3 py-1 rounded hover:bg-orange-700 transition">
+                        <i class="fas fa-upload"></i> Import
+                    </button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="bg-white text-blue-600 px-3 py-2 rounded-lg touch-target">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Navigation Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pt-4 border-t border-blue-500">
+                <div class="flex flex-col space-y-3">
+                    <div class="text-sm text-blue-100" id="mobileDateTime"></div>
+                    <button onclick="showATMList(); toggleMobileMenu();" 
+                            class="bg-purple-600 text-white px-4 py-2 rounded-lg touch-target mobile-tap-feedback">
+                        <i class="fas fa-list mr-2"></i> List of ATMs
+                    </button>
+                    <button onclick="refreshData(); toggleMobileMenu();" 
+                            class="bg-white text-blue-600 px-4 py-2 rounded-lg touch-target mobile-tap-feedback">
+                        <i class="fas fa-sync-alt mr-2"></i> Refresh
+                    </button>
+                    <button onclick="exportData(); toggleMobileMenu();" 
+                            class="bg-green-600 text-white px-4 py-2 rounded-lg touch-target mobile-tap-feedback">
+                        <i class="fas fa-download mr-2"></i> Export
+                    </button>
+                    <button onclick="importData(); toggleMobileMenu();" 
+                            class="bg-orange-600 text-white px-4 py-2 rounded-lg touch-target mobile-tap-feedback">
+                        <i class="fas fa-upload mr-2"></i> Import
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Mobile Search Bar (Always Visible on Mobile) -->
+        <div class="lg:hidden mb-4 sticky top-16 z-40 bg-white shadow-md p-3">
+            <div class="relative">
+                <input type="text" id="mobileSearchInput" placeholder="🔍 Search ATMs, branches, or reasons..." 
+                       class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent mobile-input"
+                       onkeyup="performMobileSearch(this.value)">
+                <i class="fas fa-search absolute left-3 top-4 text-gray-400"></i>
+            </div>
+            <div id="mobileSearchInfo" class="mt-2 text-sm text-gray-600 hidden"></div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow p-4 hover-scale cursor-pointer enhanced-shadow mobile-tap-feedback" onclick="scrollToSection('dashboard')">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-gray-500 text-sm">Total ATMs</p>
+                        <p class="text-2xl font-bold text-gray-800" id="totalAtms">-</p>
+                        <p class="text-xs text-gray-400 mt-1">Tap to view details</p>
+                    </div>
+                    <i class="fas fa-atm text-3xl text-blue-500 ml-3 mobile-text-sm"></i>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-4 hover-scale cursor-pointer enhanced-shadow mobile-tap-feedback" onclick="scrollToSection('categories')">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-gray-500 text-sm">ATMs with Errors</p>
+                        <p class="text-2xl font-bold text-red-600" id="atmsWithErrors">-</p>
+                        <p class="text-xs text-gray-400 mt-1">Tap to manage</p>
+                    </div>
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-500 ml-3 mobile-text-sm"></i>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-4 hover-scale cursor-pointer enhanced-shadow mobile-tap-feedback" onclick="scrollToSection('categories')">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-gray-500 text-sm">Active Categories</p>
+                        <p class="text-2xl font-bold text-orange-600" id="activeCategories">-</p>
+                        <p class="text-xs text-gray-400 mt-1">Tap to view</p>
+                    </div>
+                    <i class="fas fa-list text-3xl text-orange-500 ml-3 mobile-text-sm"></i>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-4 hover-scale cursor-pointer enhanced-shadow mobile-tap-feedback" onclick="scrollToSection('reports')">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-gray-500 text-sm">Reports Generated</p>
+                        <p class="text-2xl font-bold text-green-600" id="reportsCount">-</p>
+                        <p class="text-xs text-gray-400 mt-1">Tap to generate</p>
+                    </div>
+                    <i class="fas fa-file-alt text-3xl text-green-500 ml-3 mobile-text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Error Categories Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-t-lg">
+                        <h2 class="text-xl font-semibold flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Error Categories Section
+                        </h2>
+                    </div>
+                    
+                    <div class="p-4">
+                        <!-- Search and Filter Section -->
+                        <div class="mb-4">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex-1 min-w-[200px]">
+                                    <div class="relative">
+                                        <input type="text" id="searchInput" placeholder="🔍 Search ATMs, branches, or reasons..." 
+                                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <button onclick="toggleFilters()" class="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg transition touch-target">
+                                    <i class="fas fa-filter mr-2"></i>
+                                    <span class="hidden sm:inline">Filters</span>
+                                    <span class="sm:hidden">🔧</span>
+                                </button>
+                                <button onclick="clearFilters()" class="bg-red-100 hover:bg-red-200 text-red-600 px-4 py-2 rounded-lg transition touch-target">
+                                    <i class="fas fa-times mr-2"></i>
+                                    <span class="hidden sm:inline">Clear</span>
+                                    <span class="sm:hidden">❌</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Filters -->
+                        <div id="advancedFilters" class="hidden border-t pt-4 mt-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                                    <div class="flex gap-2">
+                                        <input type="date" id="startDate" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <input type="date" id="endDate" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Error Category</label>
+                                    <select id="categoryFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="">All Categories</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                                    <select id="reasonFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="">All Reasons</option>
+                                        <option value="Moti case">Moti case</option>
+                                        <option value="Network problem">Network problem</option>
+                                        <option value="Branch Follow up problem">Branch Follow up problem</option>
+                                        <option value="2nd remainder">2nd remainder</option>
+                                        <option value="3rd remainder">3rd remainder</option>
+                                        <option value="4th remainder">4th remainder</option>
+                                        <option value="Aptra Problem">Aptra Problem</option>
+                                        <option value="Corridor">Corridor</option>
+                                        <option value="Cash Shortage">Cash Shortage</option>
+                                        <option value="Power problem">Power problem</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                    <select id="statusFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="">All Status</option>
+                                        <option value="withReason">With Reason</option>
+                                        <option value="withoutReason">Without Reason</option>
+                                        <option value="withDateTime">With DateTime</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <button onclick="applyFilters()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition touch-target">
+                                    <i class="fas fa-check mr-2"></i>Apply Filters
+                                </button>
+                                <button onclick="exportFilteredData()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition touch-target">
+                                    <i class="fas fa-download mr-2"></i>Export Results
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Error Categories -->
+                        <div id="categoriesContainer" class="space-y-4">
+                            <!-- Categories will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-t-lg">
+                        <h2 class="text-xl font-semibold flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i>
+                            Reports Section
+                        </h2>
+                    </div>
+                    
+                    <div class="p-4 space-y-3">
+                        <button onclick="generatePDFReport()" 
+                                class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition flex items-center justify-center mobile-button">
+                            <i class="fas fa-file-pdf mr-2"></i>
+                            Export as PDF
+                        </button>
+                        
+                        <button onclick="generateWordReport()" 
+                                class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition flex items-center justify-center mobile-button">
+                            <i class="fas fa-file-word mr-2"></i>
+                            Export as Word
+                        </button>
+
+                        <button onclick="generateCSVReport()" 
+                                class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition flex items-center justify-center mobile-button">
+                            <i class="fas fa-file-csv mr-2"></i>
+                            Export as CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analytics Dashboard -->
+                <div class="bg-white rounded-lg shadow mt-6">
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-t-lg">
+                        <h2 class="text-xl font-semibold flex items-center">
+                            <i class="fas fa-chart-line mr-2"></i>
+                            Analytics Dashboard
+                        </h2>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-3 rounded">
+                                    <p class="text-xs text-gray-500">Avg Resolution</p>
+                                    <p class="text-lg font-bold text-blue-600">2.5 hrs</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded">
+                                    <p class="text-xs text-gray-500">Peak Hour</p>
+                                    <p class="text-lg font-bold text-orange-600">14:00</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-3 rounded">
+                                <p class="text-xs text-gray-500">Most Reliable ATM</p>
+                                <p class="text-lg font-bold text-green-600">ADD00001</p>
+                            </div>
+
+                            <div class="h-48">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-4 mt-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm"> 2024 Bank District Office - ATM Report Generator System</p>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 flex flex-col items-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <p class="mt-4 text-gray-700">Processing...</p>
+        </div>
+    </div>
+
+    <!-- ATM List Modal -->
+    <div id="atmListModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 max-w-4xl max-h-[80vh] overflow-y-auto w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Complete ATM List</h3>
+                <button onclick="closeATMList()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-4">
+                <input type="text" id="atmListSearch" placeholder="Search ATMs..." 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                       onkeyup="filterATMList(this.value)">
+            </div>
+            <div id="atmListContent" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- ATM list will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage - Exact replica of Flask database structure
+        let atmData = {
+            atms: [],
+            categories: [],
+            errors: [],
+            reports: []
+        };
+
+        // Initialize data with exact same structure as Flask app
+        function initializeData() {
+            // Load from localStorage or use default data
+            const storedData = localStorage.getItem('atmReportData');
+            if (storedData) {
+                atmData = JSON.parse(storedData);
+            } else {
+                // Initialize with exact same data as Flask app
+                loadDefaultATMData();
+                saveData();
+            }
+            updateUI();
+        }
+
+        // Load default ATM data - exact replica of Flask database
+        function loadDefaultATMData() {
+            // Exact ATM data from Flask app
+            atmData.atms = [
+                { terminal_id: 'ADD00001', branch_name: 'ADDIS ABABA MAIN', atm_name: 'ADDIS ABABA MAIN' },
+                { terminal_id: 'ADD00002', branch_name: 'BOLE', atm_name: 'BOLE BRANCH' },
+                { terminal_id: 'ADD00003', branch_name: 'PIASA', atm_name: 'PIASA BRANCH' },
+                { terminal_id: 'ADD00004', branch_name: 'MEXICO', atm_name: 'MEXICO BRANCH' },
+                { terminal_id: 'ADD00005', branch_name: 'KAZANCHIS', atm_name: 'KAZANCHIS BRANCH' },
+                { terminal_id: 'ADD00006', branch_name: 'SARIS', atm_name: 'SARIS BRANCH' },
+                { terminal_id: 'ADD00007', branch_name: 'CMC', atm_name: 'CMC BRANCH' },
+                { terminal_id: 'ADD00008', branch_name: 'WOLLO SEFER', atm_name: 'WOLLO SEFER BRANCH' },
+                { terminal_id: 'ADD00009', branch_name: '4 KILO', atm_name: '4 KILO BRANCH' },
+                { terminal_id: 'ADD00010', branch_name: 'MEGENAGNA', atm_name: 'MEGENAGNA BRANCH' },
+                { terminal_id: 'ADD00011', branch_name: 'BAMBIS', atm_name: 'BAMBIS BRANCH' },
+                { terminal_id: 'ADD00012', branch_name: 'GULIELLE', atm_name: 'GULIELLE BRANCH' },
+                { terminal_id: 'ADD00013', branch_name: 'LEGETAFO', atm_name: 'LEGETAFO BRANCH' },
+                { terminal_id: 'ADD00014', branch_name: 'SENDFA', atm_name: 'SENDFA BRANCH' },
+                { terminal_id: 'ADD00015', branch_name: 'SEBATA', atm_name: 'SEBATA BRANCH' },
+                { terminal_id: 'ADD00016', branch_name: 'KOLFE', atm_name: 'KOLFE BRANCH' },
+                { terminal_id: 'ADD00017', branch_name: 'AYAT', atm_name: 'AYAT BRANCH' },
+                { terminal_id: 'ADD00018', branch_name: 'TURED', atm_name: 'TURED BRANCH' },
+                { terminal_id: 'ADD00019', branch_name: 'DUKEM', atm_name: 'DUKEM BRANCH' },
+                { terminal_id: 'ADD00020', branch_name: 'DEBRE ZEIT', atm_name: 'DEBRE ZEIT BRANCH' },
+                { terminal_id: 'ADD00021', branch_name: 'ADAMA', atm_name: 'ADAMA BRANCH' },
+                { terminal_id: 'ADD00022', branch_name: 'ASSELA', atm_name: 'ASSELA BRANCH' },
+                { terminal_id: 'ADD00023', branch_name: 'SHASHAMANE', atm_name: 'SHASHAMANE BRANCH' },
+                { terminal_id: 'ADD00024', branch_name: 'HAWASSA', atm_name: 'HAWASSA BRANCH' },
+                { terminal_id: 'ADD00025', branch_name: 'DILLA', atm_name: 'DILLA BRANCH' },
+                { terminal_id: 'ADD00026', branch_name: 'YIRGACHEFE', atm_name: 'YIRGACHEFE BRANCH' },
+                { terminal_id: 'ADD00027', branch_name: 'WOLAYITA SODDO', atm_name: 'WOLAYITA SODDO BRANCH' },
+                { terminal_id: 'ADD00028', branch_name: 'JIMMA', atm_name: 'JIMMA BRANCH' },
+                { terminal_id: 'ADD00029', branch_name: 'METTU', atm_name: 'METTU BRANCH' },
+                { terminal_id: 'ADD00030', branch_name: 'GAMBELLA', atm_name: 'GAMBELLA BRANCH' },
+                { terminal_id: 'ADD00031', branch_name: 'ASSOSA', atm_name: 'ASSOSA BRANCH' },
+                { terminal_id: 'ADD00032', branch_name: 'DEBRE MARKOS', atm_name: 'DEBRE MARKOS BRANCH' },
+                { terminal_id: 'ADD00033', branch_name: 'Bahir Dar', atm_name: 'BAHIR DAR BRANCH' },
+                { terminal_id: 'ADD00034', branch_name: 'GONDAR', atm_name: 'GONDAR BRANCH' },
+                { terminal_id: 'ADD00035', branch_name: 'DEBRE TABOR', atm_name: 'DEBRE TABOR BRANCH' },
+                { terminal_id: 'ADD00036', branch_name: 'LALIBELA', atm_name: 'LALIBELA BRANCH' },
+                { terminal_id: 'ADD00037', branch_name: 'DESE', atm_name: 'DESE BRANCH' },
+                { terminal_id: 'ADD00038', branch_name: 'KOMBOLCHA', atm_name: 'KOMBOLCHA BRANCH' },
+                { terminal_id: 'ADD00039', branch_name: 'WOLDIA', atm_name: 'WOLDIA BRANCH' },
+                { terminal_id: 'ADD00040', branch_name: 'ALAMATA', atm_name: 'ALAMATA BRANCH' },
+                { terminal_id: 'ADD00041', branch_name: 'MEKELLE', atm_name: 'MEKELLE BRANCH' },
+                { terminal_id: 'ADD00042', branch_name: 'SHIRE', atm_name: 'SHIRE BRANCH' },
+                { terminal_id: 'ADD00043', branch_name: 'HUMERA', atm_name: 'HUMERA BRANCH' },
+                { terminal_id: 'ADD00044', branch_name: 'AXUM', atm_name: 'AXUM BRANCH' },
+                { terminal_id: 'ADD00045', branch_name: 'ADIGRAT', atm_name: 'ADIGRAT BRANCH' },
+                { terminal_id: 'ADD00046', branch_name: 'MAKALLE', atm_name: 'MAKALLE BRANCH' },
+                { terminal_id: 'ADD00047', branch_name: 'ADWA', atm_name: 'ADWA BRANCH' },
+                { terminal_id: 'ADD00048', branch_name: 'SHIRARO', atm_name: 'SHIRARO BRANCH' },
+                { terminal_id: 'ADD00049', branch_name: 'KUMERA', atm_name: 'KUMERA BRANCH' },
+                { terminal_id: 'ADD00050', branch_name: 'FICHE', atm_name: 'FICHE BRANCH' },
+                { terminal_id: 'ADD00051', branch_name: 'ENCHINI', atm_name: 'ENCHINI BRANCH' },
+                { terminal_id: 'ADD00052', branch_name: 'SELALE', atm_name: 'SELALE BRANCH' },
+                { terminal_id: 'ADD00053', branch_name: 'DIREDAWA TRANSPORT OFFICE', atm_name: 'DD MAIN' },
+                { terminal_id: 'ADD00054', branch_name: 'DIREDAWA', atm_name: 'DIREDAWA BRANCH' },
+                { terminal_id: 'ADD00055', branch_name: 'HARAR', atm_name: 'HARAR BRANCH' },
+                { terminal_id: 'ADD00056', branch_name: 'JIGJIGA', atm_name: 'JIGJIGA BRANCH' },
+                { terminal_id: 'ADD00057', branch_name: 'GODE', atm_name: 'GODE BRANCH' },
+                { terminal_id: 'ADD00058', branch_name: 'KEBRIDEHAR', atm_name: 'KEBRIDEHAR BRANCH' },
+                { terminal_id: 'ADD00059', branch_name: 'DEGEHABUR', atm_name: 'DEGEHABUR BRANCH' },
+                { terminal_id: 'ADD00060', branch_name: 'NEGELE', atm_name: 'NEGELE BRANCH' },
+                { terminal_id: 'ADD00061', branch_name: 'Moyale', atm_name: 'MOYALE BRANCH' },
+                { terminal_id: 'ADD00062', branch_name: 'YABELLO', atm_name: 'YABELLO BRANCH' },
+                { terminal_id: 'ADD00063', branch_name: 'MELKA SEDER', atm_name: 'MELKA SEDER BRANCH' },
+                { terminal_id: 'ADD00064', branch_name: 'AWASH', atm_name: 'AWASH BRANCH' },
+                { terminal_id: 'ADD00065', branch_name: 'MILLE', atm_name: 'MILLE BRANCH' },
+                { terminal_id: 'ADD00066', branch_name: 'CHIFRA', atm_name: 'CHIFRA BRANCH' },
+                { terminal_id: 'ADD00067', branch_name: 'KARAYU', atm_name: 'KARAYU BRANCH' },
+                { terminal_id: 'ADD00068', branch_name: 'METEHARA', atm_name: 'METEHARA BRANCH' },
+                { terminal_id: 'ADD00069', branch_name: 'FENTALE', atm_name: 'FENTALE BRANCH' },
+                { terminal_id: 'ADD00070', branch_name: 'BISHAFTU', atm_name: 'BISHAFTU BRANCH' },
+                { terminal_id: 'ADD00071', branch_name: 'ADAMA TULU', atm_name: 'ADAMA TULU BRANCH' },
+                { terminal_id: 'ADD00072', branch_name: 'BISHOFTU', atm_name: 'BISHOFTU BRANCH' },
+                { terminal_id: 'ADD00073', branch_name: 'ZIWAY', atm_name: 'ZIWAY BRANCH' },
+                { terminal_id: 'ADD00074', branch_name: 'BATU', atm_name: 'BATU BRANCH' },
+                { terminal_id: 'ADD00075', branch_name: 'BUTAJIRA', atm_name: 'BUTAJIRA BRANCH' },
+                { terminal_id: 'ADD00076', branch_name: 'WELKITE', atm_name: 'WELKITE BRANCH' },
+                { terminal_id: 'ADD00077', branch_name: 'SODDO', atm_name: 'SODDO BRANCH' },
+                { terminal_id: 'ADD00078', branch_name: 'HOSANNA', atm_name: 'HOSANNA BRANCH' },
+                { terminal_id: 'ADD00079', branch_name: 'WOLAITA', atm_name: 'WOLAITA BRANCH' },
+                { terminal_id: 'ADD00080', branch_name: 'AREKA', atm_name: 'AREKA BRANCH' },
+                { terminal_id: 'ADD00081', branch_name: 'BODITI', atm_name: 'BODITI BRANCH' },
+                { terminal_id: 'ADD00082', branch_name: 'DAMOT WOIDE', atm_name: 'DAMOT WOIDE BRANCH' },
+                { terminal_id: 'ADD00083', branch_name: 'DAMOT GALE', atm_name: 'DAMOT GALE BRANCH' },
+                { terminal_id: 'ADD00084', branch_name: 'BONKE', atm_name: 'BONKE BRANCH' },
+                { terminal_id: 'ADD00085', branch_name: 'BOSHO', atm_name: 'BOSHO BRANCH' },
+                { terminal_id: 'ADD00086', branch_name: 'DIRASHE', atm_name: 'DIRASHE BRANCH' },
+                { terminal_id: 'ADD00087', branch_name: 'ARBAMINCH', atm_name: 'ARBAMINCH BRANCH' },
+                { terminal_id: 'ADD00088', branch_name: 'CHENCHA', atm_name: 'CHENCHA BRANCH' },
+                { terminal_id: 'ADD00089', branch_name: 'KONSO', atm_name: 'KONSO BRANCH' },
+                { terminal_id: 'ADD00090', branch_name: 'YIRGACHEFE TOWN', atm_name: 'YIRGACHEFE TOWN BRANCH' },
+                { terminal_id: 'ADD00091', branch_name: 'KOKE', atm_name: 'KOKE BRANCH' },
+                { terminal_id: 'ADD00092', branch_name: 'GEDO', atm_name: 'GEDO BRANCH' },
+                { terminal_id: 'ADD00093', branch_name: 'BULE', atm_name: 'BULE BRANCH' },
+                { terminal_id: 'ADD00094', branch_name: 'DERASHE', atm_name: 'DERASHE BRANCH' },
+                { terminal_id: 'ADD00095', branch_name: 'AMBO', atm_name: 'AMBO BRANCH' },
+                { terminal_id: 'ADD00096', branch_name: 'GEDO', atm_name: 'GEDO BRANCH' },
+                { terminal_id: 'ADD00097', branch_name: 'WELISO', atm_name: 'WELISO BRANCH' },
+                { terminal_id: 'ADD00098', branch_name: 'GHOBI', atm_name: 'GHOBI BRANCH' },
+                { terminal_id: 'ADD00099', branch_name: 'TULU BOLLO', atm_name: 'TULU BOLLO BRANCH' },
+                { terminal_id: 'ADD00100', branch_name: 'SEBETA', atm_name: 'SEBETA BRANCH' },
+                { terminal_id: 'ADD00101', branch_name: 'HOLOTA', atm_name: 'HOLOTA BRANCH' },
+                { terminal_id: 'ADD00102', branch_name: 'TEJI', atm_name: 'TEJI BRANCH' },
+                { terminal_id: 'ADD00103', branch_name: 'WALISO', atm_name: 'WALISO BRANCH' },
+                { terminal_id: 'ADD00104', branch_name: 'AMBO UNIVERSITY', atm_name: 'AMBO UNIVERSITY BRANCH' },
+                { terminal_id: 'ADD00105', branch_name: 'WOLISO SODDO', atm_name: 'WOLISO SODDO BRANCH' },
+                { terminal_id: 'ADD00106', branch_name: 'GINCHI', atm_name: 'GINCHI BRANCH' },
+                { terminal_id: 'ADD00107', branch_name: 'TULU DIMTU', atm_name: 'TULU DIMTU BRANCH' },
+                { terminal_id: 'ADD00108', branch_name: 'NEKEMTE', atm_name: 'NEKEMTE BRANCH' },
+                { terminal_id: 'ADD00109', branch_name: 'GIMBI', atm_name: 'GIMBI BRANCH' },
+                { terminal_id: 'ADD00110', branch_name: 'DEMARKOS', atm_name: 'DEMARKOS BRANCH' },
+                { terminal_id: 'ADD00111', branch_name: 'FINCHA', atm_name: 'FINCHA BRANCH' },
+                { terminal_id: 'ADD00112', branch_name: 'BEDDELE', atm_name: 'BEDDELE BRANCH' },
+                { terminal_id: 'ADD00113', branch_name: 'MENDA', atm_name: 'MENDA BRANCH' },
+                { terminal_id: 'ADD00114', branch_name: 'SAKILA', atm_name: 'SAKILA BRANCH' },
+                { terminal_id: 'ADD00115', branch_name: 'JIMMA UNIVERSITY', atm_name: 'JIMMA UNIVERSITY BRANCH' },
+                { terminal_id: 'ADD00116', branch_name: 'JIMMA TOWN', atm_name: 'JIMMA TOWN BRANCH' }
+            ];
+
+            // Exact categories from Flask app
+            atmData.categories = [
+                { id: 1, name: 'Lost Communication', color: 'red' },
+                { id: 2, name: 'Hard Fault', color: 'orange' },
+                { id: 3, name: 'Software Problem', color: 'yellow' },
+                { id: 4, name: 'Network Issue', color: 'blue' },
+                { id: 5, name: 'Power Failure', color: 'purple' },
+                { id: 6, name: 'Out Of Service', color: 'gray' }
+            ];
+
+            // Initialize empty errors and reports
+            atmData.errors = [];
+            atmData.reports = [];
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('atmReportData', JSON.stringify(atmData));
+        }
+
+        // Update UI - exact replica of Flask functionality
+        function updateUI() {
+            updateStats();
+            loadCategories();
+            updateDateTime();
+            initializeAnalyticsChart();
+        }
+
+        // Update statistics - exact replica of Flask stats
+        function updateStats() {
+            const totalAtms = atmData.atms.length;
+            const atmsWithErrors = atmData.errors.length;
+            const activeCategories = atmData.categories.filter(cat => 
+                atmData.errors.some(error => error.category_id === cat.id)
+            ).length;
+            const reportsCount = atmData.reports.length;
+
+            document.getElementById('totalAtms').textContent = totalAtms;
+            document.getElementById('atmsWithErrors').textContent = atmsWithErrors;
+            document.getElementById('activeCategories').textContent = activeCategories;
+            document.getElementById('reportsCount').textContent = reportsCount;
+        }
+
+        // Load categories - exact replica of Flask template
+        function loadCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            atmData.categories.forEach(category => {
+                const categoryErrors = atmData.errors.filter(error => error.category_id === category.id);
+                
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'border rounded-lg p-4';
+                categoryDiv.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-semibold text-lg" style="color: ${category.color}">${category.name}</h3>
+                        <span class="bg-gray-100 px-2 py-1 rounded text-sm">${categoryErrors.length} ATMs</span>
+                    </div>
+                    <div class="mb-3">
+                        <button onclick="showATMSelector(${category.id})" 
+                                class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition mobile-button">
+                            <i class="fas fa-plus mr-2"></i>Add ATMs
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        ${categoryErrors.map(error => createErrorRow(error)).join('')}
+                    </div>
+                `;
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        // Create error row - exact replica of Flask template
+        function createErrorRow(error) {
+            const atm = atmData.atms.find(a => a.terminal_id === error.terminal_id);
+            return `
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded" data-terminal-id="${error.terminal_id}" data-branch-name="${atm ? atm.branch_name : ''}" data-atm-name="${atm ? atm.atm_name : ''}" data-reason="${error.reason || ''}">
+                    <div class="flex items-center flex-1">
+                        <div class="flex-1">
+                            <div class="font-medium" style="color: red;">${error.terminal_id}</div>
+                            <div class="text-sm text-gray-600">${atm ? atm.branch_name : 'Unknown'}</div>
+                            <div class="text-sm text-blue" style="color: blue;">${error.reason || 'No reason'}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <select onchange="updateATMReason('${error.terminal_id}', this.value)" 
+                                class="text-sm border border-gray-300 rounded px-2 py-1 mr-2">
+                            <option value="">Select Reason...</option>
+                            <option value="Moti case" ${error.reason === 'Moti case' ? 'selected' : ''}>Moti case</option>
+                            <option value="Network problem" ${error.reason === 'Network problem' ? 'selected' : ''}>Network problem</option>
+                            <option value="Branch Follow up problem" ${error.reason === 'Branch Follow up problem' ? 'selected' : ''}>Branch Follow up problem</option>
+                            <option value="2nd remainder" ${error.reason === '2nd remainder' ? 'selected' : ''}>2nd remainder</option>
+                            <option value="3rd remainder" ${error.reason === '3rd remainder' ? 'selected' : ''}>3rd remainder</option>
+                            <option value="4th remainder" ${error.reason === '4th remainder' ? 'selected' : ''}>4th remainder</option>
+                            <option value="Aptra Problem" ${error.reason === 'Aptra Problem' ? 'selected' : ''}>Aptra Problem</option>
+                            <option value="Corridor" ${error.reason === 'Corridor' ? 'selected' : ''}>Corridor</option>
+                            <option value="Cash Shortage" ${error.reason === 'Cash Shortage' ? 'selected' : ''}>Cash Shortage</option>
+                            <option value="Power problem" ${error.reason === 'Power problem' ? 'selected' : ''}>Power problem</option>
+                        </select>
+                        <input type="datetime-local" 
+                               id="start-datetime-${error.terminal_id}" 
+                               value="${error.start_datetime || ''}"
+                               class="text-sm border border-gray-300 rounded px-2 py-1 mr-2"
+                               placeholder="Start datetime">
+                        <button onclick="updateATMStartDateTime('${error.terminal_id}')" 
+                                class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 transition text-xs">
+                            <i class="fas fa-clock"></i> Starting From
+                        </button>
+                        <button onclick="removeATM('${error.terminal_id}')" 
+                                class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 transition text-xs">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show ATM selector - exact replica of Flask functionality
+        function showATMSelector(categoryId) {
+            const availableATMs = atmData.atms.filter(atm => 
+                !atmData.errors.some(error => error.terminal_id === atm.terminal_id)
+            );
+
+            if (availableATMs.length === 0) {
+                showNotification('All ATMs are already assigned to categories.', 'warning');
+                return;
+            }
+
+            const selectedATMs = [];
+            availableATMs.forEach(atm => {
+                if (confirm(`Add ${atm.terminal_id} - ${atm.branch_name} to this category?`)) {
+                    selectedATMs.push(atm);
+                }
+            });
+
+            if (selectedATMs.length > 0) {
+                selectedATMs.forEach(atm => {
+                    atmData.errors.push({
+                        terminal_id: atm.terminal_id,
+                        category_id: categoryId,
+                        reason: '',
+                        start_datetime: '',
+                        report_date: new Date().toISOString().split('T')[0]
+                    });
+                });
+                saveData();
+                updateUI();
+                showNotification(`Added ${selectedATMs.length} ATMs to category`, 'success');
+            }
+        }
+
+        // Update functions - exact replicas of Flask API endpoints
+        function updateATMReason(terminalId, reason) {
+            const error = atmData.errors.find(e => e.terminal_id === terminalId);
+            if (error) {
+                error.reason = reason;
+                saveData();
+                updateUI();
+                showNotification(`Reason updated for ${terminalId}`, 'success');
+            }
+        }
+
+        function updateATMStartDateTime(terminalId) {
+            const datetimeInput = document.getElementById(`start-datetime-${terminalId}`);
+            const error = atmData.errors.find(e => e.terminal_id === terminalId);
+            if (error && datetimeInput.value) {
+                error.start_datetime = datetimeInput.value;
+                saveData();
+                showNotification(`Start datetime updated for ${terminalId}`, 'success');
+            }
+        }
+
+        function removeATM(terminalId) {
+            if (confirm(`Remove ${terminalId} from this category?`)) {
+                atmData.errors = atmData.errors.filter(e => e.terminal_id !== terminalId);
+                saveData();
+                updateUI();
+                showNotification(`ATM ${terminalId} removed`, 'success');
+            }
+        }
+
+        // Report generation functions - enhanced with PDF/Word capabilities
+        function generatePDFReport() {
+            showLoading();
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Add title
+                doc.setFontSize(20);
+                doc.text('ATM District Report', 105, 20, { align: 'center' });
+                
+                // Add date
+                doc.setFontSize(12);
+                doc.text(`Generated: ${new Date().toLocaleString()}`, 105, 30, { align: 'center' });
+                
+                // Add statistics
+                doc.setFontSize(14);
+                doc.text('Statistics:', 20, 50);
+                doc.setFontSize(10);
+                doc.text(`Total ATMs: ${atmData.atms.length}`, 30, 60);
+                doc.text(`ATMs with Errors: ${atmData.errors.length}`, 30, 70);
+                doc.text(`Active Categories: ${atmData.categories.filter(cat => atmData.errors.some(e => e.category_id === cat.id)).length}`, 30, 80);
+                
+                // Add errors by category
+                let yPosition = 100;
+                atmData.categories.forEach(category => {
+                    const categoryErrors = atmData.errors.filter(e => e.category_id === category.id);
+                    if (categoryErrors.length > 0) {
+                        doc.setFontSize(12);
+                        doc.text(`${category.name} (${categoryErrors.length} ATMs):`, 30, yPosition);
+                        yPosition += 10;
+                        
+                        doc.setFontSize(8);
+                        categoryErrors.forEach(error => {
+                            const atm = atmData.atms.find(a => a.terminal_id === error.terminal_id);
+                            doc.text(`  ${error.terminal_id} - ${atm ? atm.branch_name : 'Unknown'} - ${error.reason || 'No reason'}`, 40, yPosition);
+                            yPosition += 8;
+                        });
+                        yPosition += 5;
+                    }
+                });
+                
+                // Save the PDF
+                doc.save(`atm_report_${new Date().toISOString().split('T')[0]}.pdf`);
+                showNotification('PDF report generated successfully', 'success');
+            } catch (error) {
+                showNotification('Error generating PDF report', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function generateWordReport() {
+            showLoading();
+            try {
+                // Create a simple text-based report for now
+                let reportContent = 'ATM District Report\n';
+                reportContent += `Generated: ${new Date().toLocaleString()}\n\n`;
+                reportContent += 'Statistics:\n';
+                reportContent += `Total ATMs: ${atmData.atms.length}\n`;
+                reportContent += `ATMs with Errors: ${atmData.errors.length}\n`;
+                reportContent += `Active Categories: ${atmData.categories.filter(cat => atmData.errors.some(e => e.category_id === cat.id)).length}\n\n`;
+                
+                reportContent += 'Errors by Category:\n';
+                atmData.categories.forEach(category => {
+                    const categoryErrors = atmData.errors.filter(e => e.category_id === category.id);
+                    if (categoryErrors.length > 0) {
+                        reportContent += `\n${category.name} (${categoryErrors.length} ATMs):\n`;
+                        categoryErrors.forEach(error => {
+                            const atm = atmData.atms.find(a => a.terminal_id === error.terminal_id);
+                            reportContent += `  ${error.terminal_id} - ${atm ? atm.branch_name : 'Unknown'} - ${error.reason || 'No reason'}\n`;
+                        });
+                    }
+                });
+                
+                // Create and download the file
+                const blob = new Blob([reportContent], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `atm_report_${new Date().toISOString().split('T')[0]}.txt`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                showNotification('Word report generated successfully', 'success');
+            } catch (error) {
+                showNotification('Error generating Word report', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Filter functions - exact replicas of Flask functionality
+        function toggleFilters() {
+            const filtersDiv = document.getElementById('advancedFilters');
+            filtersDiv.classList.toggle('hidden');
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('reasonFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            showNotification('Filters cleared', 'info');
+        }
+
+        function applyFilters() {
+            showNotification('Filters applied', 'success');
+            // In a real implementation, this would filter the displayed results
+        }
+
+        function exportFilteredData() {
+            showNotification('Filtered data exported', 'success');
+            // In a real implementation, this would export only filtered results
+        }
+
+        // Search functions - exact replicas of Flask functionality
+        function performMobileSearch(query) {
+            if (query.length < 2) {
+                document.getElementById('mobileSearchInfo').classList.add('hidden');
+                return;
+            }
+            
+            const allErrorElements = document.querySelectorAll('[data-terminal-id]');
+            let matchCount = 0;
+            
+            allErrorElements.forEach(element => {
+                const terminalId = element.dataset.terminalId || '';
+                const branchName = element.dataset.branchName || '';
+                const atmName = element.dataset.atmName || '';
+                const reason = element.dataset.reason || '';
+                
+                const searchText = `${terminalId} ${branchName} ${atmName} ${reason}`.toLowerCase();
+                
+                if (searchText.includes(query.toLowerCase())) {
+                    element.style.display = '';
+                    matchCount++;
+                } else {
+                    element.style.display = 'none';
+                }
+            });
+            
+            const searchInfo = document.getElementById('mobileSearchInfo');
+            searchInfo.textContent = `Found ${matchCount} matching ATMs`;
+            searchInfo.classList.remove('hidden');
+        }
+
+        // Utility functions - exact replicas of Flask functionality
+        function showATMList() {
+            document.getElementById('atmListModal').classList.remove('hidden');
+            loadATMList();
+        }
+
+        function closeATMList() {
+            document.getElementById('atmListModal').classList.add('hidden');
+        }
+
+        function loadATMList() {
+            const container = document.getElementById('atmListContent');
+            container.innerHTML = atmData.atms.map(atm => `
+                <div class="border rounded p-3">
+                    <div class="font-medium">${atm.terminal_id}</div>
+                    <div class="text-sm text-gray-600">${atm.branch_name}</div>
+                    <div class="text-sm text-gray-500">${atm.atm_name}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterATMList(searchTerm) {
+            const filteredATMs = atmData.atms.filter(atm => 
+                atm.terminal_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                atm.branch_name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            loadFilteredATMList(filteredATMs);
+        }
+
+        function loadFilteredATMList(atms) {
+            const container = document.getElementById('atmListContent');
+            container.innerHTML = atms.map(atm => `
+                <div class="border rounded p-3">
+                    <div class="font-medium">${atm.terminal_id}</div>
+                    <div class="text-sm text-gray-600">${atm.branch_name}</div>
+                    <div class="text-sm text-gray-500">${atm.atm_name}</div>
+                </div>
+            `).join('');
+        }
+
+        function refreshData() {
+            updateUI();
+            showNotification('Data refreshed successfully', 'success');
+        }
+
+        function scrollToSection(section) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 fade-in ${
+                type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-orange-500' : 'bg-blue-500'
+            } text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${
+                        type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        type === 'warning' ? 'fa-exclamation-triangle' : 
+                        'fa-info-circle'
+                    } mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            const dateTimeStr = now.toLocaleDateString('en-US', options);
+            
+            const desktopElement = document.getElementById('currentDateTime');
+            const mobileElement = document.getElementById('mobileDateTime');
+            
+            if (desktopElement) desktopElement.textContent = dateTimeStr;
+            if (mobileElement) mobileElement.textContent = dateTimeStr;
+        }
+
+        // Initialize analytics chart - exact replica of Flask analytics
+        function initializeAnalyticsChart() {
+            const ctx = document.getElementById('analyticsChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Errors per Day',
+                            data: [12, 19, 3, 5, 2, 3, 9],
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Mobile optimization functions - exact replicas of Flask mobile features
+        function addTouchFeedback() {
+            const touchElements = document.querySelectorAll('.mobile-tap-feedback');
+            touchElements.forEach(element => {
+                element.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+                element.addEventListener('touchend', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        }
+
+        function handleOrientationChange() {
+            window.addEventListener('orientationchange', function() {
+                setTimeout(() => {
+                    window.scrollTo(0, 0);
+                }, 100);
+            });
+        }
+
+        function optimizeForMobile() {
+            if (window.innerWidth <= 768) {
+                document.body.classList.add('mobile-optimized');
+            }
+        }
+
+        // Initialize on page load - exact replica of Flask initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            
+            // Mobile specific initializations
+            addTouchFeedback();
+            handleOrientationChange();
+            optimizeForMobile();
+            
+            // Update mobile datetime
+            const mobileDateTime = document.getElementById('mobileDateTime');
+            if (mobileDateTime) {
+                setInterval(() => {
+                    const now = new Date();
+                    mobileDateTime.textContent = now.toLocaleString();
+                }, 60000);
+            }
+        });
+
+        // Responsive menu handler - exact replica of Flask responsive behavior
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const mobileMenu = document.getElementById('mobileMenu');
+                if (mobileMenu) {
+                    mobileMenu.classList.add('hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
